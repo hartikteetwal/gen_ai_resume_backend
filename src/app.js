@@ -6,21 +6,19 @@ const app = express()
 
 app.use(express.json())
 app.use(cookieParser())
-const allowedOrigins = [
-    process.env.FRONTEND_URL,
-    ...(process.env.NODE_ENV === "production" ? [] : ["http://localhost:5173"])
-].filter(Boolean)
 
-app.use(cors({
-    origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
-            return callback(null, true)
-        }
+app.use(
+    cors({
+        origin: [
+            "http://localhost:5173",
+            "https://gen-ai-resume-frontend.vercel.app",
+        ],
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    })
+);
 
-        return callback(new Error("Origin is not allowed by CORS"))
-    },
-    credentials: true
-}))
 
 /* require all the routes here */
 const authRouter = require("./routes/auth.routes")
